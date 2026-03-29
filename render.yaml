@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: sprync-fitness-bot-backend
+    runtime: python
+    plan: free
+    buildCommand: cd backend && pip install -r requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port 8000
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11
+      - key: DEBUG
+        value: 'false'
+      - key: API_TITLE
+        value: Sprync AI Fitness Coaching Chatbot
+      - key: ALLOWED_ORIGINS
+        value: https://sprync-fitness-bot.onrender.com,http://localhost:3000
+
+  - type: static_site
+    name: sprync-fitness-bot-frontend
+    buildCommand: echo "Frontend built"
+    staticPublishPath: ./frontend
+    routes:
+      - path: /api
+        destination: sprync-fitness-bot-backend
+
+routes:
+  - type: redirect
+    source: /
+    destination: /index.html
+    statusCode: 200
